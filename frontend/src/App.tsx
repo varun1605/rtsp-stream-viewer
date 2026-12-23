@@ -264,16 +264,6 @@ function App() {
     [refreshBackendStatus],
   )
 
-  const totalCount = streams.length
-  const liveCount = streams.filter((stream) => stream.status === 'live').length
-  const pausedCount = streams.filter(
-    (stream) => stream.status === 'paused',
-  ).length
-  const errorCount = streams.filter(
-    (stream) =>
-      stream.status === 'error' || stream.status === 'disconnected',
-  ).length
-
   const backendLabel = {
     checking: 'Checking backend',
     online: 'Backend online',
@@ -320,45 +310,26 @@ function App() {
       </header>
 
       <div className="mx-auto max-w-7xl px-5 py-7 sm:px-8 sm:py-9">
-        <div className="dashboard-intro mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-[0.16em] text-blue-300">
-              Camera monitoring
-            </p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-              RTSP Stream Viewer
-            </h1>
-          </div>
-          <p className="max-w-xl text-sm leading-6 text-slate-400">
-            Monitor multiple live feeds. Each camera keeps its own playback and
-            connection state.
+        <div className="mb-6">
+          <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+            RTSP Stream Viewer
+          </h1>
+          <p className="mt-1 text-sm text-slate-400">
+            Add a camera URL or choose a demo feed.
           </p>
         </div>
 
         <section
-          aria-label="Stream statistics"
-          className="stream-statistics mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4"
-        >
-          <StatCard label="Total streams" value={totalCount} />
-          <StatCard label="Live" value={liveCount} tone="green" />
-          <StatCard label="Paused" value={pausedCount} tone="amber" />
-          <StatCard label="Errors" value={errorCount} tone="red" />
-        </section>
-
-        <section
           aria-labelledby="add-stream-heading"
-          className="mb-7 rounded-xl border border-slate-800 bg-slate-900 p-4 sm:p-5"
+          className="mb-7 rounded-lg border border-slate-800 bg-slate-900 p-4"
         >
-          <div className="mb-4">
+          <div className="mb-3">
             <h2
               id="add-stream-heading"
               className="text-sm font-semibold text-slate-100"
             >
               Add a stream
             </h2>
-            <p className="mt-1 text-xs text-slate-400">
-              Provide an RTSP or RTSPS URL and an optional camera name.
-            </p>
           </div>
           <form onSubmit={handleSubmit}>
             <div className="stream-form grid gap-3 md:grid-cols-[minmax(10rem,0.65fr)_minmax(16rem,1.35fr)_auto]">
@@ -426,14 +397,7 @@ function App() {
         </section>
 
         <section aria-label="Camera streams">
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <h2 className="text-sm font-semibold text-slate-200">
-              Streams
-              <span className="ml-2 font-normal text-slate-500">
-                {totalCount}
-              </span>
-            </h2>
-          </div>
+          <h2 className="mb-3 text-sm font-semibold text-slate-200">Streams</h2>
           {streams.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-700 bg-slate-900/40 px-6 py-12 text-center">
               <div
@@ -446,8 +410,7 @@ function App() {
                 No streams added
               </h3>
               <p className="mx-auto mt-1 max-w-md text-xs leading-5 text-slate-500">
-                Add an RTSP URL above to start monitoring a camera. Each stream
-                will appear here with independent controls.
+                Add an RTSP URL above to see its live video here.
               </p>
             </div>
           ) : (
@@ -472,32 +435,6 @@ function App() {
         </section>
       </div>
     </main>
-  )
-}
-
-function StatCard({
-  label,
-  value,
-  tone = 'neutral',
-}: {
-  label: string
-  value: number
-  tone?: 'neutral' | 'green' | 'amber' | 'red'
-}) {
-  const valueColor = {
-    neutral: 'text-white',
-    green: 'text-emerald-300',
-    amber: 'text-amber-300',
-    red: 'text-rose-300',
-  }[tone]
-
-  return (
-    <div className="rounded-lg border border-slate-800 bg-slate-900/70 px-4 py-3">
-      <p className="text-xs text-slate-500">{label}</p>
-      <p className={`mt-1 text-xl font-semibold tabular-nums ${valueColor}`}>
-        {value}
-      </p>
-    </div>
   )
 }
 

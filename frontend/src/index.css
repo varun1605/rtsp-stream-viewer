@@ -23,14 +23,6 @@ input {
   font: inherit;
 }
 
-.dashboard-intro {
-  flex-direction: column;
-}
-
-.stream-statistics {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
 .stream-form {
   grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
@@ -43,15 +35,6 @@ input {
 }
 
 @media (min-width: 48rem) {
-  .dashboard-intro {
-    flex-direction: row;
-    align-items: flex-end;
-  }
-
-  .stream-statistics {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
   .stream-form {
     grid-template-columns:
       minmax(10rem, 0.65fr)

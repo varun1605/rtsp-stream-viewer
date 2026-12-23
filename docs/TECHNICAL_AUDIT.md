@@ -10,7 +10,7 @@
 | React, TypeScript, Vite, Tailwind, Go, FFmpeg and WebSockets | Implemented | `frontend/`, `backend/`, and the tested MPEG-TS/MPEG-1 WebSocket path. |
 | Add RTSP URLs and view multiple streams in-browser | Implemented | React dashboard and Go stream API; three containerized feeds reached **Live** at once in browser testing. |
 | Independent play/pause, reconnect, removal and errors | Implemented | Per-card players and WebSockets; browser-tested pause/resume, reconnect, remove/re-add, and source-loss behavior. |
-| Responsive grid and fullscreen | Implemented | Browser tested at 1280px and 390px widths; mobile cards formed one column without horizontal overflow. Fullscreen enter/exit succeeded in the integrated browser. |
+| Responsive grid | Implemented | Browser tested at 1280px and 390px widths; mobile cards formed one column without horizontal overflow. |
 | Graceful handling of a publisher stopping during playback | Verified | Stopping only the Docker camera2 publisher made camera2 **Disconnected** within a 20-second browser wait; cameras1 and 3 stayed **Live**. |
 | Recovery after a publisher returns | Verified | Restarting camera2 and selecting **Reconnect** returned it to **Live**, with cameras1 and 3 unaffected. |
 | RTSP URL validation and destination restrictions | Implemented / locally verified | UI rejected a malformed URL. The production-shaped container returned HTTP 403 for an unlisted endpoint/path, credentials, query strings, and an unapproved origin; duplicate normalized URLs returned HTTP 409. |
@@ -42,14 +42,14 @@ Commands and results from this stage:
 | Publisher interruption/recovery | Passed. Stopped only camera2; camera2 became **Disconnected** while cameras1 and 3 stayed live. Restarted camera2 and used **Reconnect**; all three returned live. |
 | Invalid URL / unlisted production source | Malformed URL showed a validation error. An unlisted RTSP endpoint was rejected by the backend with HTTP 403. |
 | CORS preflight | An allowed local origin received HTTP 204. A disallowed origin is covered by the Go handler test and receives HTTP 403. |
-| Fullscreen and responsive layout | Fullscreen enter/exit worked. At 390px, the three cards formed one column with 350px card widths and no horizontal overflow. |
+| Responsive layout | At 390px, the three cards formed one column with 350px card widths and no horizontal overflow. Fullscreen was removed later as an optional control to keep the dashboard simple. |
 | Removal cleanup | After removing all cards, `GET /api/streams` returned an empty list and the backend process table contained no FFmpeg processes. |
 | Go validation | `cd backend && go test -race ./... && go vet ./...` passed. |
 | Frontend validation | `cd frontend && npm run lint && npm run build` passed; TypeScript build and Vite production build completed. |
 | Combined deployment image | `docker build -f deployment/Dockerfile -t rtsp-stream-viewer-demo:local .` passed; `sh -n deployment/run-demo-publisher.sh` and `bash -n deployment/demo-entrypoint.sh` passed. |
 | Combined image health | Container health check passed and `GET /health` returned `{"data":{"status":"ok"}}`. MediaMTX, three synthetic publishers, and Go started in the same container. |
 | Three-stream browser playback | Frontend and combined backend images were run locally. All three stream cards reached **Live** with three canvases; sequential canvas screenshots changed for all three feeds, confirming moving frames. |
-| Controls and recovery | Independent pause/resume, remove/re-add, fullscreen enter/exit, and client-side invalid URL validation passed. Terminating only camera2's publisher produced **Disconnected** for camera2 while cameras1/3 stayed **Live**; the wrapper restarted camera2 and manual **Reconnect** restored all three. |
+| Controls and recovery | Independent pause/resume, remove/re-add, and client-side invalid URL validation passed. Terminating only camera2's publisher produced **Disconnected** for camera2 while cameras1/3 stayed **Live**; the wrapper restarted camera2 and manual **Reconnect** restored all three. |
 | Production policy | Local combined service returned 403 for unlisted RTSP endpoints, credential-bearing URLs, RTSP query strings, and an unapproved HTTP origin; an equivalent URL with padded port/escaped path was canonicalized and rejected as duplicate (409). |
 | Cleanup | Removing all three cards left `/api/streams` empty and no backend transcoder FFmpeg processes. The container remained healthy with only its three demo publishers running. |
 | Image/runtime observation | Combined image 88,080,513 bytes; frontend image 25,957,077 bytes. One local sample with three streams used 216.1 MiB and showed 35.6% CPU; this is a single Docker Desktop/Apple Silicon observation, not a hosted performance benchmark. |
