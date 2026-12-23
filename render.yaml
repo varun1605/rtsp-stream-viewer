@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: rtsp-stream-viewer-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./deployment/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: FFMPEG_PATH
+        value: ffmpeg
+      - key: MAX_ACTIVE_STREAMS
+        value: "3"
+      - key: MAX_VIEWERS_PER_STREAM
+        value: "4"
+      - key: HTTP_ALLOWED_ORIGINS
+        sync: false
+      - key: WS_ALLOWED_ORIGINS
+        sync: false
+      - key: RTSP_ALLOWED_ENDPOINTS
+        value: 127.0.0.1:8554
+      - key: RTSP_ALLOWED_PATHS
+        value: /camera1,/camera2,/camera3
+      - key: LOG_LEVEL
+        value: info

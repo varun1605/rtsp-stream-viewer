@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+:root {
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color-scheme: dark;
+  background: #020617;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.dashboard-intro {
+  flex-direction: column;
+}
+
+.stream-statistics {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.stream-form {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.stream-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+@media (min-width: 48rem) {
+  .dashboard-intro {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+
+  .stream-statistics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .stream-form {
+    grid-template-columns:
+      minmax(10rem, 0.65fr)
+      minmax(16rem, 1.35fr)
+      auto;
+  }
+
+  .stream-grid--multiple {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

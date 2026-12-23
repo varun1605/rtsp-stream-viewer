@@ -1,0 +1,25 @@
+logLevel: info
+logDestinations: [stdout]
+
+rtsp: yes
+rtspAddress: 127.0.0.1:8554
+rtspTransports: [tcp]
+rtspsAddress: ""
+
+rtmp: no
+hls: no
+webrtc: no
+srt: no
+api: no
+metrics: no
+pprof: no
+playback: no
+moq: no
+
+paths:
+  camera1:
+    source: publisher
+  camera2:
+    source: publisher
+  camera3:
+    source: publisher

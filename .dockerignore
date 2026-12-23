@@ -1,0 +1,17 @@
+.git
+.env
+.env.*
+!.env.example
+**/node_modules/
+**/dist/
+**/dist-ssr/
+**/*.log
+test-streams/media/
+test-streams/logs/
+test-streams/.runtime/
+docs/
+scripts/
+config/
+frontend/
+docker-compose.yml
+README.md

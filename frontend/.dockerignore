@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+.git
+node_modules/
+dist/
+dist-ssr/
+*.log
+npm-debug.log*

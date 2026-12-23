@@ -1,0 +1,15 @@
+# Development roadmap
+
+The project scaffold, local RTSP test-stream environment, Go streaming backend, single-stream player, multi-stream dashboard, and local Docker development stack are complete. Stage A (repository/Docker preparation), Stage B (local container verification), and free-tier deployment preparation are complete. GitHub publication and cloud deployment remain blocked on account authentication.
+
+1. **Project scaffold** — Set up the React/TypeScript/Vite frontend, Tailwind CSS, Go module, documentation, and local development directories. *(Complete.)*
+2. **Local stream test environment** — Add a documented MediaMTX configuration and scripts for publishing a local sample MP4 through FFmpeg. *(Complete: a synthetic test pattern is generated locally and published on three loopback-only RTSP paths.)*
+3. **Core Go backend and WebSocket pipeline** — Add the REST API, development/production RTSP policy, managed FFmpeg processes, MPEG-TS/MPEG-1 conversion, bounded multi-viewer WebSocket delivery, cleanup, and focused tests. *(Complete for the backend MVP.)*
+4. **Frontend stream playback** — Connect the React app to the API, add a modular JSMpeg decoder, and build stream entry, loading/error states, and single-stream video playback. *(Complete.)*
+5. **Multi-stream monitoring dashboard** — Add independent per-camera players and connections, responsive cards, derived status counts, per-stream play/pause, reconnect, removal, and fullscreen controls. *(Complete; local three-stream playback and one publisher interruption/recovery verified.)*
+6. **Operational hardening** — Review production authentication and credential handling, load-test stream/viewer limits, improve observability, and test failure recovery. *(Not complete: authentication, production credential handling, broader load testing, and production observability remain open.)*
+7. **Containerization and deployment** — Add a multi-stage Go backend image, frontend/Nginx image, isolated synthetic RTSP demo publishers, and local Docker Compose stack. Support hosting `PORT`, explicit HTTP CORS and WebSocket origin allowlists. *(Local stages complete: Compose and the combined deployment image were built; three changing video canvases, independent controls, publisher recovery, source restrictions, and cleanup were verified in a browser. The $0 topology is selected: Vercel Hobby frontend plus a co-located Render Free backend/demo service. No repository or cloud service has been published. GitHub authentication is currently the next blocker. Render Free's 0.1 CPU may not sustain three transcoded feeds; hosted performance must be tested before claiming a successful demo.)*
+
+Each milestone preserves the explicit WebSocket transport requirement. HLS and WebRTC are not planned replacements.
+
+The assessment MVP does not require persistent registrations, authentication, or automatic reconnect. Manual reconnect is available and the source-interruption recovery path has been verified in both native and containerized local environments. See [TECHNICAL_AUDIT.md](./TECHNICAL_AUDIT.md) for test evidence, deployment blockers, and remaining gaps.

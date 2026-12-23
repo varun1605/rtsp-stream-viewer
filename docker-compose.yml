@@ -1,0 +1,122 @@
+name: rtsp-stream-viewer
+
+x-demo-publisher: &demo-publisher
+  build:
+    context: ./test-streams/docker/publisher
+  depends_on:
+    mediamtx:
+      condition: service_healthy
+  restart: unless-stopped
+  healthcheck:
+    test:
+      - CMD-SHELL
+      - >-
+        ffprobe -v error -rw_timeout 3000000 -rtsp_transport tcp
+        -select_streams v:0 -show_entries stream=codec_type -of csv=p=0
+        "$${RTSP_URL}" | grep -q video
+    interval: 30s
+    timeout: 8s
+    start_period: 10s
+    retries: 3
+  networks:
+    - streams
+
+services:
+  mediamtx:
+    build:
+      context: ./test-streams
+      dockerfile: docker/mediamtx.Dockerfile
+    command: ["/mediamtx.yml"]
+    volumes:
+      - ./test-streams/config/mediamtx-docker.yml:/mediamtx.yml:ro
+    ports:
+      - "127.0.0.1:18554:8554"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9997/v3/paths/list"]
+      interval: 5s
+      timeout: 3s
+      start_period: 5s
+      retries: 10
+    networks:
+      streams:
+        ipv4_address: 172.30.17.10
+
+  camera1-publisher:
+    <<: *demo-publisher
+    environment:
+      STREAM_NAME: camera1
+      HUE: "0"
+      RTSP_URL: rtsp://mediamtx:8554/camera1
+
+  camera2-publisher:
+    <<: *demo-publisher
+    environment:
+      STREAM_NAME: camera2
+      HUE: "120"
+      RTSP_URL: rtsp://mediamtx:8554/camera2
+
+  camera3-publisher:
+    <<: *demo-publisher
+    environment:
+      STREAM_NAME: camera3
+      HUE: "240"
+      RTSP_URL: rtsp://mediamtx:8554/camera3
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      APP_ENV: production
+      PORT: "8080"
+      MAX_ACTIVE_STREAMS: "8"
+      MAX_VIEWERS_PER_STREAM: "4"
+      HTTP_ALLOWED_ORIGINS: http://localhost:5174,http://127.0.0.1:5174
+      WS_ALLOWED_ORIGINS: http://localhost:5174,http://127.0.0.1:5174
+      RTSP_ALLOWED_ENDPOINTS: 172.30.17.10:8554
+      RTSP_ALLOWED_PATHS: /camera1,/camera2,/camera3
+      LOG_LEVEL: info
+    depends_on:
+      mediamtx:
+        condition: service_healthy
+      camera1-publisher:
+        condition: service_healthy
+      camera2-publisher:
+        condition: service_healthy
+      camera3-publisher:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/health"]
+      interval: 10s
+      timeout: 3s
+      start_period: 10s
+      retries: 3
+    networks:
+      - streams
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: ""
+        VITE_WS_BASE_URL: ""
+        VITE_DEMO_STREAM_URLS: >-
+          rtsp://172.30.17.10:8554/camera1,
+          rtsp://172.30.17.10:8554/camera2,
+          rtsp://172.30.17.10:8554/camera3
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5174:80"
+    restart: unless-stopped
+    networks:
+      - streams
+
+networks:
+  streams:
+    name: rtsp-stream-viewer-local
+    ipam:
+      config:
+        - subnet: 172.30.17.0/24

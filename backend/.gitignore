@@ -1,0 +1,6 @@
+# Local environment and build output
+.env
+/bin/
+/server
+*.test
+coverage.out

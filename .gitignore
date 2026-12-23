@@ -1,0 +1,27 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Node.js
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Go
+bin/
+coverage.out
+
+# Generated test-stream artifacts
+test-streams/media/*.mp4
+test-streams/*.mp4
+test-streams/*.ts
+test-streams/logs/
+test-streams/.runtime/
+*.pid
+*.tmp.mp4
+
+# Logs and operating system files
+*.log
+.DS_Store
