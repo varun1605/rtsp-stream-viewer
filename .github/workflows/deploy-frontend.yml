@@ -1,0 +1,52 @@
+name: Deploy frontend to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "frontend/**"
+      - ".github/workflows/deploy-frontend.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/configure-pages@v5
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run build -- --base=/rtsp-stream-viewer/
+        working-directory: frontend
+        env:
+          VITE_API_BASE_URL: https://rtsp-stream-viewer-api-rm3d.onrender.com
+          VITE_WS_BASE_URL: wss://rtsp-stream-viewer-api-rm3d.onrender.com
+          VITE_DEMO_STREAM_URLS: rtsp://127.0.0.1:8554/camera1,rtsp://127.0.0.1:8554/camera2,rtsp://127.0.0.1:8554/camera3
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
