@@ -1,7 +1,7 @@
 # Technical audit
 
 **Review date:** 2026-12-23
-**Scope:** Repository/Docker preparation, local container verification, free-tier deployment preparation, and comparison with the Skylark Labs assessment. This is not a production security certification.
+**Scope:** Repository/Docker preparation, local container verification, free-tier deployment, hosted browser verification, and comparison with the Skylark Labs assessment. This is not a production security certification.
 
 ## Assessment compliance
 
@@ -15,7 +15,7 @@
 | Recovery after a publisher returns | Verified | Restarting camera2 and selecting **Reconnect** returned it to **Live**, with cameras1 and 3 unaffected. |
 | RTSP URL validation and destination restrictions | Implemented / locally verified | UI rejected a malformed URL. The production-shaped container returned HTTP 403 for an unlisted endpoint/path, credentials, query strings, and an unapproved origin; duplicate normalized URLs returned HTTP 409. |
 | Docker-based local development | Implemented / verified | `docker compose config -q` passed; MediaMTX, three publishers, backend, and frontend all reached healthy status. The browser displayed moving synthetic video. |
-| Public demo and GitHub repository | Not delivered | No GitHub remote/repository, cloud resources, or deployment exist yet. Publication is authorized, but GitHub CLI authentication is still required. |
+| Public demo and GitHub repository | Deployed / verified | Public source: [GitHub](https://github.com/varun1605/rtsp-stream-viewer). Frontend: [GitHub Pages](https://varun1605.github.io/rtsp-stream-viewer/). Backend health: [Render](https://rtsp-stream-viewer-api-rm3d.onrender.com/health). |
 
 ## Stage A/B implementation and verification
 
@@ -56,6 +56,22 @@ Commands and results from this stage:
 
 The Compose stack was stopped after verification with `docker compose down`; the existing native test-stream processes were left untouched and their backend health endpoint remained available. The separate deployment-image test containers were also stopped after verification. Start and stop the Compose stack with the commands in [README.md](../README.md).
 
+## Hosted deployment verification
+
+The public frontend is built and deployed by [`.github/workflows/deploy-frontend.yml`](../.github/workflows/deploy-frontend.yml) from the existing repository. The Go backend, FFmpeg, MediaMTX, and three synthetic publishers run in the Render Free service. Render environment allowlists are restricted to the GitHub Pages origin and the three loopback demo paths.
+
+| Check | Result |
+| --- | --- |
+| GitHub Pages deployment | Passed. Workflow run [51210374681](https://github.com/varun1605/rtsp-stream-viewer/actions/runs/51210374681) completed successfully. |
+| Public frontend load | Passed. The page title and dashboard rendered over HTTPS; the backend indicator showed **Backend online**. |
+| Backend health | Passed. `GET /health` returned HTTP 200 and `{"data":{"status":"ok"}}`. |
+| Browser video / WebSockets | Passed. Camera 1, 2, and 3 displayed changing synthetic test-pattern frames simultaneously over secure WebSockets. Camera 3 initially reported no frames; manual **Reconnect** restored it while the other two continued. |
+| Hosted controls | Passed. Camera 1 paused and resumed independently; removing streams removed their cards and closed their player canvases. |
+| Cleanup | Passed. After removing all cards, `GET /api/streams` returned `{"data":{"streams":[]}}`. |
+| RTSP source restriction | Passed. A request to register an unapproved `rtsp://example.com:554/camera` source returned HTTP 403 with `source_not_allowed`. |
+| Browser-origin restriction | Passed. The allowed `https://varun1605.github.io` origin received the expected CORS header; an unapproved origin received HTTP 403 with `origin_not_allowed`. |
+| Hosted performance | Not load-tested. Three synthetic feeds worked in this browser session, but no sustained duration, CPU, memory, bandwidth, or concurrent-viewer benchmark was performed. |
+
 ## Assessment and production limitations
 
 - **Automatic retry:** Not implemented; optional for the assessment. Manual reconnect is available and verified.
@@ -77,10 +93,10 @@ The Compose stack was stopped after verification with `docker compose down`; the
 | Railway private networking | Service-to-service traffic uses encrypted private networking and names such as `<service>.railway.internal`. [Networking docs](https://docs.railway.com/networking/private-networking) | The proposed separate RTSP service cannot be used with the current backend URL policy unchanged: it rejects DNS names and requires literal IP:port entries. Do not weaken that policy with a wildcard or broad private range. |
 | Render | Free web services use 0.1 CPU / 512 MB, spin down after 15 minutes without inbound traffic, and take about a minute to wake. Render supports inbound WebSockets, though service restarts can interrupt them. The Hobby workspace tier lists 5 GB of included bandwidth. [Blueprint plans](https://render.com/docs/blueprint-spec), [free-instance limits](https://render.com/docs/free), [pricing](https://render.com/pricing), [WebSockets](https://render.com/docs/websocket) | Suitable for a no-cost preview, but likely CPU-constrained for three software transcodes. The local 35.6% CPU sample is not a hosted benchmark and cannot establish that Render Free can keep up. A hosted three-stream test is mandatory before claiming success. |
 
-The selected $0 topology co-locates Go, MediaMTX, and the synthetic publishers in one Render web service. RTSP stays on container loopback, preserving the literal-IP and exact-path policy; no RTSP publishing or control port is public. The static React build is intended for Vercel Hobby. Production endpoints are configured as `127.0.0.1:8554` with only `/camera1`, `/camera2`, and `/camera3`; origin allowlists must be set to the exact Vercel origin.
+The deployed $0 topology co-locates Go, MediaMTX, and the synthetic publishers in one Render web service. RTSP stays on container loopback, preserving the literal-IP and exact-path policy; no RTSP publishing or control port is public. The static React build is hosted on GitHub Pages. Production endpoints are configured as `127.0.0.1:8554` with only `/camera1`, `/camera2`, and `/camera3`; HTTP and WebSocket origin allowlists contain the exact `https://varun1605.github.io` origin.
 
-Render's Free service limits, bandwidth allowance, and restart behavior make this a best-effort assessment demo, not reliable production hosting. No paid plan or payment method is approved. The Render blueprint and Vercel build instructions are prepared in [README.md](../README.md), but no cloud domains or URLs exist yet. The local combined image has passed end-to-end testing; no public demo has been deployed or verified.
+Render's Free service limits, bandwidth allowance, cold starts, and restart behavior make this a best-effort assessment demo, not reliable production hosting. The hosted browser test confirms the demo can play three synthetic streams, but does not establish sustained capacity. No paid plan or payment method was used. Vercel was not used because its identity challenge required access to an unavailable account email; GitHub Pages was selected instead.
 
 ## Repository publication status
 
-The repository has no configured Git remote and currently has no published GitHub repository. All project files are untracked locally; nothing is staged or committed. Both dependency lockfiles are present, and the prior pre-publication scan found no local `.env`/key files or files larger than 20 MB. No commit, push, cloud login, or deployment has been performed. The user authorized a public repository and $0-only cloud hosting; GitHub authentication is still needed before the approved publication steps can proceed.
+The public repository is [varun1605/rtsp-stream-viewer](https://github.com/varun1605/rtsp-stream-viewer). Commit `dc56407` adds the Pages deployment workflow. The worktree was clean after the deployment workflow was pushed; the deployment configuration contains public endpoint values only, not credentials. The frontend deploys automatically when files under `frontend/` or the Pages workflow change on `main`.

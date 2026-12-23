@@ -19,6 +19,16 @@ RTSP camera -> FFmpeg -> MPEG-TS over WebSocket -> JSMpeg -> browser canvas
 
 Go manages FFmpeg and WebSocket connections. JSMpeg decodes the video in the browser. The demo cameras are generated test patterns; no video downloads are needed.
 
+## Live demo
+
+- Frontend: [https://varun1605.github.io/rtsp-stream-viewer/](https://varun1605.github.io/rtsp-stream-viewer/)
+- Backend health: [https://rtsp-stream-viewer-api-rm3d.onrender.com/health](https://rtsp-stream-viewer-api-rm3d.onrender.com/health)
+- Source: [https://github.com/varun1605/rtsp-stream-viewer](https://github.com/varun1605/rtsp-stream-viewer)
+
+Open the frontend and select **Camera 1**, **Camera 2**, or **Camera 3**. The production backend only allows these synthetic demo feeds; arbitrary RTSP hosts are rejected. The static frontend deploys from GitHub Actions. The Go backend, MediaMTX, and publishers run together on Render Free.
+
+Render Free services sleep after inactivity and can take 50 seconds or more to wake. The page waits up to 70 seconds for the initial health check. The hosted three-feed test passed after manually reconnecting Camera 3 once; this is a best-effort assessment demo, not an always-on production service.
+
 ## Run locally (Docker)
 
 Install Docker Desktop, then from the repository root:
@@ -75,11 +85,11 @@ cd backend && go test ./... && go vet ./...
 cd frontend && npm run lint && npm run build
 ```
 
-## Deployment status
+## Deployment
 
-The app is **not deployed** and there is no public demo URL yet. A free-tier setup is prepared in [`render.yaml`](render.yaml) and [`deployment/`](deployment/), but cloud playback has not been verified. Render Free has limited CPU and may struggle with several transcoded feeds; do not treat the hosted setup as reliable until it is tested.
+The public frontend and backend are deployed on free tiers. A browser test confirmed all three synthetic streams could display moving video simultaneously, with independent pause/resume, reconnect, removal, and cleanup. The Render Free backend has limited CPU and may not sustain prolonged or higher-load playback.
 
-The prepared demo accepts only its three configured camera paths. It has no login, so do not use it for private cameras or sensitive video. RTSP credentials, a database, and persistent stream registrations are not needed for the demo.
+The demo accepts only its three configured camera paths. It has no login, so do not use it for private cameras or sensitive video. RTSP credentials, a database, and persistent stream registrations are not needed for the demo.
 
 ## Project layout
 
@@ -87,12 +97,14 @@ The prepared demo accepts only its three configured camera paths. It has no logi
 - `backend/` — Go API, FFmpeg management, and WebSocket streaming.
 - `test-streams/` — MediaMTX and synthetic camera configuration.
 - `docker-compose.yml` — simplest way to run the whole app locally.
+- `.github/workflows/` — GitHub Pages frontend deployment.
 - `docs/` — roadmap and technical audit.
 
 ## Limitations
 
 - Stream registrations are kept in memory and disappear when the backend restarts.
 - There is no automatic reconnect; use **Reconnect** on a failed camera.
+- Render Free may sleep after inactivity and has limited CPU and memory.
 - The browser decodes MPEG-1 video. Audio is not streamed.
 - Production source restrictions are an application allowlist, not a network firewall.
 
